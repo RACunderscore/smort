@@ -1,0 +1,122 @@
+#include <vector>
+#include <stdexcept>
+#include <iostream>
+
+class Matrix{
+    private:
+        std::vector<std::vector<double>> matrix;
+
+        bool check_matrix_same_dimension(const std::vector<std::vector<double>>& a)const{
+            if(matrix.size() < 1 || a.size() < 1)
+                return false;
+
+            return a.size() == matrix.size() && a[0].size() == matrix[0].size();
+        }
+
+        bool check_matrix_multiply_dimension(const std::vector<std::vector<double>>& a)const{
+            if(matrix.size() < 1 || a.size() < 1)
+                return false;
+
+            return matrix.size() == a[0].size();
+        }
+
+        std::vector<std::vector<double>> init_empty_matrix(size_t rows, size_t columns)const{
+            std::vector<std::vector<double>> res;
+            res.resize(rows);
+            for(size_t i = 0; i < rows; i++){
+                res[i].resize(columns);
+            }
+            return res;
+        }
+
+    public:
+
+        Matrix(){}
+
+        Matrix(std::vector<std::vector<double>> m):matrix(m){}
+
+        std::vector<std::vector<double>> get_matrix()const{
+            return matrix;
+        }
+
+        void set_matrix(const std::vector<std::vector<double>>& m){
+            matrix = m;
+        }
+
+        Matrix add(const std::vector<std::vector<double>>& a)const{
+            if(!check_matrix_same_dimension(a)) 
+                throw std::runtime_error("we can't add two matrix without the same dimension.");
+
+            std::vector<std::vector<double>> res;
+
+            for(size_t i = 0; i < matrix.size(); i++){
+                std::vector<double> buffer;
+                for(size_t j = 0; j < matrix[0].size(); j++){
+                    buffer.push_back(matrix[i][j] + a[i][j]);
+                }
+                res.push_back(buffer);
+            }
+            return Matrix(res);
+        }
+
+        Matrix subtract(const std::vector<std::vector<double>>& a)const{
+            if(!check_matrix_same_dimension(a)) 
+                throw std::runtime_error("we can't substract two matrix without the same dimension.");
+
+            std::vector<std::vector<double>> res;
+
+            for(size_t i = 0; i < matrix.size(); i++){
+                std::vector<double> buffer;
+                for(size_t j = 0; j < matrix[0].size(); j++){
+                    buffer.push_back(matrix[i][j] - a[i][j]);
+                }
+                res.push_back(buffer);
+            } 
+            return Matrix(res);
+        }
+
+        Matrix scalar_multiply(const double x)const{
+            std::vector<std::vector<double>> res;
+            for(size_t i = 0; i < matrix.size(); i++){
+                std::vector<double> buffer;
+                for(size_t j = 0; j < matrix[0].size(); j++){
+                    buffer.push_back(matrix[i][j] * x);
+                }
+                res.push_back(buffer);
+            }
+            return Matrix(res);
+        }
+
+        Matrix multiply(const std::vector<std::vector<double>>& a)const{
+            if(!check_matrix_multiply_dimension(a)) 
+                throw std::runtime_error("we can't multiply these two matrix.");
+
+            size_t colums_of_matrix = matrix[0].size();
+            size_t colums_of_a = a[0].size();
+            size_t rows_of_matrix = matrix.size();
+            size_t rows_of_a = a.size();
+
+            std::vector<std::vector<double>> res = init_empty_matrix(rows_of_matrix,  colums_of_a);
+
+            for (size_t i = 0; i < rows_of_matrix; i++) {
+                for (size_t j = 0; j < colums_of_a; j++) {
+                    for (size_t k = 0; k < colums_of_matrix; k++) {
+                        res[i][j] += matrix[i][k] * a[k][j];
+                    }
+                }
+            }
+
+            return Matrix(res);
+        }
+
+        void display()const{
+            for(size_t i = 0; i < matrix.size(); i++){
+                for(size_t j = 0; j < matrix[0].size(); j++){
+                    std::cout << matrix[i][j];
+                    if(j < matrix[0].size() -1)
+                        std::cout << " , ";
+                }
+                std::cout << std::endl;
+            }
+        }
+};
