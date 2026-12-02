@@ -1,6 +1,7 @@
 #include <vector>
 #include <stdexcept>
 #include <iostream>
+#include <cstdlib>
 
 class Matrix{
     private:
@@ -11,6 +12,21 @@ class Matrix{
                 return false;
 
             return a.size() == matrix.size() && a[0].size() == matrix[0].size();
+        }
+
+        bool check_matrix_dimension(const std::vector<std::vector<double>>& a)const{
+            if(a.size() < 1)
+                throw std::runtime_error("the matrix is empty !");
+            size_t original_size = a[0].size();
+
+            if(original_size < 1)
+                throw std::runtime_error("there is no columns !");
+
+            for(size_t i = 1; i < a.size(); i++){
+                if(original_size != a[i].size())
+                    return false;
+            }
+            return true;
         }
 
         bool check_matrix_multiply_dimension(const std::vector<std::vector<double>>& a)const{
@@ -35,11 +51,24 @@ class Matrix{
 
         Matrix(std::vector<std::vector<double>> m):matrix(m){}
 
+        Matrix(size_t rows, size_t columns){
+            for(size_t i = 0; i < rows; i++){
+                std::vector<double> buffer;
+                for(size_t j = 0; j < columns; j++){
+                    int num = std::rand() % (5 - 0 + 1) + 0;
+                    buffer.push_back(static_cast<double>(num));
+                }
+                matrix.push_back(buffer);
+            }
+        }
+
         std::vector<std::vector<double>> get_matrix()const{
             return matrix;
         }
 
         void set_matrix(const std::vector<std::vector<double>>& m){
+            if(!check_matrix_dimension(m))
+                throw std::runtime_error("the columns in this matrix doesn't have the same number of rows !");
             matrix = m;
         }
 

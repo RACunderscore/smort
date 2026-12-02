@@ -1,39 +1,32 @@
 #include <iostream>
-#include <cstdlib>
-#include "activation.h"
-#include "matrix.h"
+#include <string>
+#include <utility>
+
+#include "mlp.h"
 
 using namespace std;
 
-std::vector<std::vector<double>> init_matrix(size_t rows, size_t columns){
-    std::vector<std::vector<double>> res;
-    for(size_t i = 0; i < rows; i++){
-        std::vector<double> buffer;
-        for(size_t j = 0; j < columns; j++){
-            int num = rand() % (5 - 0 + 1) + 0;
-            buffer.push_back(static_cast<double>(num));
-        }
-        res.push_back(buffer);
-    }
-    return res;
+void test_mlp(){
+    pair<size_t, Activation_functions> l1 = {2, Activation_functions::ReLU};
+    pair<size_t, Activation_functions> l2 = {3, Activation_functions::ReLU};
+    pair<size_t, Activation_functions> l3 = {1, Activation_functions::Sigmoid};
+    vector<pair<size_t, Activation_functions>> neurons = {l1,l2, l3};
+    MLP mlp = MLP(neurons);
+    mlp.display();
 }
 
-void test_matrix(){
-    std::vector<std::vector<double>> res = init_matrix(2,3);
-    std::vector<std::vector<double>> res2 = init_matrix(3,2);
-    Matrix m = Matrix(res);
-    Matrix m2 = Matrix(res2);
-    cout << "--m--" << endl;
-    m.display();
-    cout << "--m2--" << endl;
-    m2.display();
-    Matrix test = m.multiply(res2);
-    cout << "--test--" << endl;
-    test.display();
+void test_mlp_2(){
+    string act = "ReLU";
+    pair<size_t, Activation_functions> l1 = {4, Activation_functions::ReLU};
+    pair<size_t, Activation_functions> l2 = {8, Activation_functions::ReLU};
+    vector<pair<size_t, Activation_functions>> neurons = {l1,l2};
+    
+    MLP mlp = MLP(neurons);
+    mlp.display();
 }
 
 int main(){
     cout << "Hello World" << endl;
-    test_matrix();
+    test_mlp();
     return 0;
 }
