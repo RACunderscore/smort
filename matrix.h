@@ -2,6 +2,11 @@
 #include <stdexcept>
 #include <iostream>
 #include <cstdlib>
+#include <cmath>
+#include <random>
+#include <time.h>
+#include "initialization.h"
+#include "rangeRandGenerator.h"
 
 class Matrix{
     private:
@@ -45,18 +50,34 @@ class Matrix{
             return res;
         }
 
+        RangeRandGenerator get_weight_generator(size_t rows, size_t columns, Initialization::Function f){
+            double x = 1;
+            if(f == Initialization::Function::Xavier){
+                x = Initialization::xavier_initialization(rows, columns);
+            }
+            else if(f == Initialization::Function::He){
+                x = Initialization::he_initialization(rows);
+            }
+            return RangeRandGenerator(-x, x);
+        }
+
     public:
 
         Matrix(){}
 
         Matrix(std::vector<std::vector<double>> m):matrix(m){}
 
-        Matrix(size_t rows, size_t columns){
+        Matrix(size_t rows, size_t columns, Initialization::Function f){
+            RangeRandGenerator rg = get_weight_generator(rows, columns, f);
             for(size_t i = 0; i < rows; i++){
                 std::vector<double> buffer;
                 for(size_t j = 0; j < columns; j++){
-                    int num = std::rand() % (5 - 0 + 1) + 0;
-                    buffer.push_back(static_cast<double>(num));
+                    double initial_wieght;
+                    if(f == Initialization::Function::He)
+                        initial_wieght = rg.get_uniform();
+                    else
+                        initial_wieght = rg.get_normal();
+                    buffer.push_back(initial_wieght);
                 }
                 matrix.push_back(buffer);
             }
@@ -70,6 +91,14 @@ class Matrix{
             if(!check_matrix_dimension(m))
                 throw std::runtime_error("the columns in this matrix doesn't have the same number of rows !");
             matrix = m;
+        }
+
+        size_t get_rows_number()const{
+            return matrix[0].size();
+        }
+
+        size_t get_columns_number()const{
+            return matrix.size();
         }
 
         Matrix add(const std::vector<std::vector<double>>& a)const{

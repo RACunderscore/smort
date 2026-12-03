@@ -9,20 +9,20 @@
 class MLP{
     private:
         std::vector<double> entries;
-        std::vector<std::pair<size_t, Activation_functions>> neurons;
+        std::vector<std::pair<size_t, Activation::Function>> neurons;
         std::vector<Matrix> layers;
         std::vector<std::vector<double>> bias;
     
     public:
 
-        MLP(const std::vector<std::pair<size_t, Activation_functions>> neurons_)
+        MLP(const std::vector<std::pair<size_t, Activation::Function>> neurons_, Initialization::Function f)
         :neurons(neurons_){
             if(neurons.size() < 2)
                 throw std::runtime_error("there are not enough layers in this architecture.");
 
             entries.resize(neurons[0].first);
             for(size_t i = 0; i < neurons.size()-1; i++){
-                layers.push_back(Matrix(neurons[i+1].first, neurons[i].first));
+                layers.push_back(Matrix(neurons[i+1].first, neurons[i].first, f));
                 std::vector<double> buffer;
                 buffer.resize(neurons[i+1].first);
                 bias.push_back(buffer);
@@ -44,7 +44,7 @@ class MLP{
                     std::cout << bias[i][j] << " ";
                 }
                 std::cout << std::endl;
-                std::cout << "Activation " << neurons[i].second << std::endl;
+                //std::cout << "Activation " << neurons[i].second << std::endl;
             }
         }
 };

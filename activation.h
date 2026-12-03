@@ -1,14 +1,16 @@
 #include <cmath>
 #include <stdexcept>
 
-enum Activation_functions {
-  ReLU,
-  Sigmoid,
-  TanH
-};
+
 
 class Activation {
     public :
+        enum class Function {
+            ReLU,
+            Sigmoid,
+            TanH
+        };
+
         static double ReLU(double x){
             return x < 0 ? 0 : x;
         }
